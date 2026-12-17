@@ -1,0 +1,300 @@
+openapi: 3.1.0
+info:
+  title: Vert.x 5 Template API
+  version: 1.0.0
+  description: >
+    Production-ready Vert.x 5 + Java 21 REST API template with OpenAPI 3.1
+    contract-first validation, Swagger UI, structured JSON logging, and
+    security middleware.
+servers:
+  - url: /api
+    description: API Base Path
+tags:
+  - name: Health
+    description: Service health and readiness endpoints
+  - name: Examples
+    description: Example CRUD resource endpoints
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter a JWT bearer token in the format `Bearer <token>` (paste token only in Swagger Authorize).
+  schemas:
+    ApiResponseBase:
+      type: object
+      required:
+        - success
+        - message
+        - timestamp
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    ErrorResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          properties:
+            data:
+              type:
+                - object
+                - "null"
+    HealthStatus:
+      type: object
+      required:
+        - status
+        - environment
+        - uptimeSeconds
+      properties:
+        status:
+          type: string
+          examples:
+            - UP
+        environment:
+          type: string
+          examples:
+            - development
+        uptimeSeconds:
+          type: integer
+          format: int64
+          minimum: 0
+    HealthResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: "#/components/schemas/HealthStatus"
+    ExampleItem:
+      type: object
+      required:
+        - id
+        - name
+        - completed
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CreateExampleRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 500
+        completed:
+          type: boolean
+          default: false
+    UpdateExampleRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        completed:
+          type: boolean
+    ExampleItemResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: "#/components/schemas/ExampleItem"
+    ExampleListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponseBase"
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/ExampleItem"
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags:
+        - Health
+      summary: Service health check
+      description: Returns current service health status, environment, and uptime.
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /examples:
+    get:
+      operationId: listExamples
+      tags:
+        - Examples
+      summary: List all example items
+      description: Returns all example items stored in memory.
+      security:
+        - {}
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of example items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExampleListResponse"
+    post:
+      operationId: createExample
+      tags:
+        - Examples
+      summary: Create a new example item
+      description: Validates the request payload against OpenAPI 3.1 schema and creates an example item.
+      security:
+        - {}
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExampleRequest"
+      responses:
+        "201":
+          description: Example item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExampleItemResponse"
+        "400":
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /examples/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Example item identifier
+        schema:
+          type: string
+          minLength: 1
+    get:
+      operationId: getExampleById
+      tags:
+        - Examples
+      summary: Get an example item by ID
+      security:
+        - {}
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Example item found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExampleItemResponse"
+        "404":
+          description: Example item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateExample
+      tags:
+        - Examples
+      summary: Partially update an example item
+      security:
+        - {}
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateExampleRequest"
+      responses:
+        "200":
+          description: Example item updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExampleItemResponse"
+        "400":
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Example item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteExample
+      tags:
+        - Examples
+      summary: Delete an example item
+      security:
+        - {}
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Example item deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Example item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"

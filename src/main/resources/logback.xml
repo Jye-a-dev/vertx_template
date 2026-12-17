@@ -1,0 +1,19 @@
+<configuration>
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+      <includeMdcKeyName>requestId</includeMdcKeyName>
+      <includeMdcKeyName>method</includeMdcKeyName>
+      <includeMdcKeyName>path</includeMdcKeyName>
+      <includeMdcKeyName>status</includeMdcKeyName>
+      <includeMdcKeyName>durationMs</includeMdcKeyName>
+    </encoder>
+  </appender>
+
+  <logger name="com.template.vertx" level="INFO" />
+  <logger name="io.vertx" level="WARN" />
+  <logger name="io.netty" level="WARN" />
+
+  <root level="INFO">
+    <appender-ref ref="STDOUT" />
+  </root>
+</configuration>

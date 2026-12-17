@@ -1,0 +1,37 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Maven / Java build artifacts
+target/
+target-ide/
+target-cli/
+*.jar
+*.war
+*.ear
+*.class
+hs_err_pid*
+replay_pid*
+
+# Node / tooling
+node_modules/
+npm-debug.log*
+
+# IDE / OS
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Additional build/env guards
+.env.local
+.env.*.local
+build/
+.gradle/
+.bsp/
+.sbt/
+!.env.example
